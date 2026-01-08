@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ProStats Elite | Professional Scouting Suite</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <!-- Chart.js for Radar and Analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://kit.fontawesome.com/your-code-here.js" crossorigin="anonymous"></script>
+    <!-- Optional for icons -->
+</head>
+
+<body class="elite-theme">
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="logo">
+                <span class="logo-icon">💠</span>
+                <h1>ProStats<span>Elite</span></h1>
+            </div>
+
+            <nav class="main-nav">
+                <div class="nav-section">MAIN</div>
+                <ul>
+                    <li class="nav-item active" data-tab="dashboard">
+                        <a href="#"><span class="icon">📊</span> Dashboard</a>
+                    </li>
+                    <li class="nav-item" data-tab="registry">
+                        <a href="#"><span class="icon">👥</span> Player Registry</a>
+                    </li>
+                    <li class="nav-item" data-tab="scouting">
+                        <a href="#"><span class="icon">💎</span> Scouting Lab</a>
+                    </li>
+                </ul>
+
+                <div class="nav-section">STRATEGY</div>
+                <ul>
+                    <li class="nav-item" data-tab="comparison">
+                        <a href="#"><span class="icon">⚔️</span> H2H Compare</a>
+                    </li>
+                    <li class="nav-item" data-tab="squad">
+                        <a href="#"><span class="icon">🏟️</span> Squad Builder</a>
+                    </li>
+                    <li class="nav-item" data-tab="duel">
+                        <a href="#"><span class="icon">🔥</span> Skill Duel</a>
+                    </li>
+                    <li class="nav-item" data-tab="analytics">
+                        <a href="#"><span class="icon">📈</span> Data Insights</a>
+                    </li>
+                </ul>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="status-indicator">
+                    <span class="dot"></span> Database Online
+                </div>
+                <p>v2.1.4 Professional</p>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <main class="main-content">
+            <!-- Global Top Bar -->
+            <header class="top-bar">
+                <div class="view-title">
+                    <h2 id="currentTabTitle">Intelligence Dashboard</h2>
+                    <p id="currentTabDesc">Real-time market analytics and player insights.</p>
+                </div>
+                <div class="top-actions">
+                    <div class="global-search">
+                        <span class="search-icon">🔍</span>
+                        <input type="text" id="globalSearch" placeholder="Fast search name, position...">
+                    </div>
+                    <div class="user-unit">
+                        <div class="avatar">SC</div>
+                        <div class="user-info">
+                            <span class="name">Senior Scout</span>
+                            <span class="role">Admin Access</span>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- TAB: Dashboard -->
+            <section id="tab-dashboard" class="tab-content active">
+                <div class="dashboard-grid">
+                    <div class="stat-module highlight">
+                        <span class="label">DATABASE COVERAGE</span>
+                        <h3 id="dashTotalPlayers">---</h3>
+                        <div class="mini-graph">Active Personnel</div>
+                    </div>
+                    <div class="stat-module">
+                        <span class="label">AVG. POTENTIAL</span>
+                        <h3 id="dashAvgPotential">---</h3>
+                    </div>
+                    <div class="stat-module">
+                        <span class="label">MARKET VALUE</span>
+                        <h3 id="dashTotalValue">---</h3>
+                    </div>
+                    <div class="stat-module">
+                        <span class="label">TOP NATIONALITY</span>
+                        <h3 id="dashTopNation">---</h3>
+                    </div>
+                </div>
+
+                <div class="content-row">
+                    <div class="table-card">
+                        <div class="card-header">
+                            <h4>Top Global Talents</h4>
+                            <button class="btn-text" onclick="switchTab('registry')">View All</button>
+                        </div>
+                        <div class="compact-table-wrap">
+                            <table id="topPlayersTable">
+                                <thead>
+                                    <tr>
+                                        <th>Player</th>
+                                        <th>Rating</th>
+                                        <th>Position</th>
+                                        <th>Club Val.</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="topTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="analytics-card">
+                        <h4>Rating Distribution</h4>
+                        <canvas id="overviewChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB: Registry (Old Table with Advanced Filters) -->
+            <section id="tab-registry" class="tab-content">
+                <div class="registry-toolbar">
+                    <div class="filters-group">
+                        <select id="posFilter">
+                            <option value="">All Positions</option>
+                            <option value="ST">Strikers</option>
+                            <option value="CM">Midfielders</option>
+                            <option value="CB">Defenders</option>
+                            <option value="GK">Goalkeepers</option>
+                        </select>
+                        <select id="nationFilter">
+                            <option value="">All Nations</option>
+                        </select>
+                    </div>
+                    <div class="sort-group">
+                        <span>Sort:</span>
+                        <button class="sort-btn active" data-sort="overall_rating">Rating</button>
+                        <button class="sort-btn" data-sort="value_euro">Value</button>
+                        <button class="sort-btn" data-sort="potential">Potential</button>
+                    </div>
+                </div>
+                <div class="full-table-wrap">
+                    <table id="mainRegistryTable">
+                        <thead>
+                            <tr>
+                                <th>Player</th>
+                                <th>Age</th>
+                                <th>Nation</th>
+                                <th>Rating</th>
+                                <th>Potential</th>
+                                <th>Market Value</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="registryBody"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- TAB: Scouting (Hidden Gems) -->
+            <section id="tab-scouting" class="tab-content">
+                <div class="scouting-header">
+                    <h3>The Gems Lab</h3>
+                    <p>Algorithmically identifying high-growth assets with low current market valuation.</p>
+                </div>
+                <div class="gems-grid" id="gemsGrid">
+                    <!-- Cards injected -->
+                </div>
+            </section>
+
+            <!-- TAB: Comparison -->
+            <section id="tab-comparison" class="tab-content">
+                <div class="compare-container">
+                    <div class="compare-selector">
+                        <div class="player-select-box" id="p1-select">
+                            <input type="text" placeholder="Select Player 1..." id="p1-search">
+                            <div class="search-results hidden" id="p1-results"></div>
+                        </div>
+                        <div class="vs-badge">VS</div>
+                        <div class="player-select-box" id="p2-select">
+                            <input type="text" placeholder="Select Player 2..." id="p2-search">
+                            <div class="search-results hidden" id="p2-results"></div>
+                        </div>
+                    </div>
+
+                    <div id="h2h-interface" class="h2h-grid hidden">
+                        <div class="h2h-player p1">
+                            <h2 id="p1-name">---</h2>
+                            <div class="h2h-overall" id="p1-ovr">--</div>
+                        </div>
+                        <div class="h2h-stats" id="comparisonStats">
+                            <!-- Comparisons rows -->
+                        </div>
+                        <div class="h2h-player p2">
+                            <h2 id="p2-name">---</h2>
+                            <div class="h2h-overall" id="p2-ovr">--</div>
+                        </div>
+                    </div>
+                    <div id="h2h-placeholder" class="placeholder-msg">
+                        Select two players to begin deep comparison analysis.
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB: Skill Duel -->
+            <section id="tab-duel" class="tab-content">
+                <div class="duel-arena">
+                    <div class="duel-header">
+                        <div class="arena-title">SKILL BATTLE ARENA</div>
+                        <div class="battle-controls">
+                            <button id="startDuel" class="btn-primary-large">INITIATE DUEL</button>
+                        </div>
+                    </div>
+
+                    <div class="duel-stage">
+                        <!-- Left Challenger -->
+                        <div class="challenger left" id="p1-challenger">
+                            <div class="challenger-card">
+                                <span class="pos-tag" id="p1-game-pos">POS</span>
+                                <h3 id="p1-game-name">Select Player 1</h3>
+                                <div class="total-score" id="p1-game-score">0</div>
+                            </div>
+                        </div>
+
+                        <!-- VS Indicator -->
+                        <div class="duel-vs">
+                            <div class="vs-circle">VS</div>
+                            <div class="round-indicator" id="duel-round">Round 0/5</div>
+                        </div>
+
+                        <!-- Right Challenger -->
+                        <div class="challenger right" id="p2-challenger">
+                            <div class="challenger-card">
+                                <span class="pos-tag" id="p2-game-pos">POS</span>
+                                <h3 id="p2-game-name">Select Player 2</h3>
+                                <div class="total-score" id="p2-game-score">0</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="battle-stats-zone" id="battle-results-list">
+                        <!-- Round animations injected here -->
+                    </div>
+
+                    <div id="duel-winner-box" class="winner-reveal hidden">
+                        <div class="reveal-content">
+                            <span class="trophy">🏆</span>
+                            <h2 id="final-winner-name">PLAYER NAME</h2>
+                            <p>DOMINATES THE ARENA</p>
+                            <button class="btn-outline" onclick="app.resetDuel()">New Battle</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB: Squad Builder -->
+            <section id="tab-squad" class="tab-content">
+                <div class="pitch-layout">
+                    <div class="pitch">
+                        <div class="pitch-markings"></div>
+                        <div class="pitch-zones">
+                            <div class="zone pos-gk" data-pos="GK"><span>GK</span></div>
+
+                            <div class="zone pos-lb" data-pos="LB"><span>LB</span></div>
+                            <div class="zone pos-cb1" data-pos="CB"><span>CB</span></div>
+                            <div class="zone pos-cb2" data-pos="CB"><span>CB</span></div>
+                            <div class="zone pos-rb" data-pos="RB"><span>RB</span></div>
+
+                            <div class="zone pos-cm1" data-pos="CM"><span>CM</span></div>
+                            <div class="zone pos-cm2" data-pos="CM"><span>CM</span></div>
+                            <div class="zone pos-cm3" data-pos="CM"><span>CM</span></div>
+
+                            <div class="zone pos-lw" data-pos="LW"><span>LW</span></div>
+                            <div class="zone pos-st" data-pos="ST"><span>ST</span></div>
+                            <div class="zone pos-rw" data-pos="RW"><span>RW</span></div>
+                        </div>
+                    </div>
+                    <div class="pitch-sidebar">
+                        <h3>Squad Selection</h3>
+                        <p>Click a position on the pitch to assign a player.</p>
+                        <div class="squad-stats">
+                            <div class="sq-stat">
+                                <span class="label">Avg. Rating</span>
+                                <span class="value" id="squadAvgRating">0</span>
+                            </div>
+                        </div>
+                        <button class="btn-outline" id="clearSquad">Reset Formation</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- PLAYER PROFILE MODAL -->
+    <div id="playerModal" class="modal">
+        <div class="modal-content profile-layout">
+            <span class="close-modal">&times;</span>
+            <div class="profile-header">
+                <div class="profile-main">
+                    <h2 id="modalPlayerName">Lionel Messi</h2>
+                    <div class="profile-tags">
+                        <span id="modalPlayerPosition">RW, CF</span>
+                        <span id="modalPlayerNation">Argentina</span>
+                        <span id="modalPlayerAge">31 Yrs</span>
+                    </div>
+                </div>
+                <div class="profile-badges">
+                    <div class="badge-item">
+                        <span class="label">Overall</span>
+                        <span class="val" id="modalPlayerOVR">94</span>
+                    </div>
+                    <div class="badge-item potential">
+                        <span class="label">Potential</span>
+                        <span class="val" id="modalPlayerPOT">94</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="profile-body">
+                <div class="skills-visual">
+                    <canvas id="playerRadarChart"></canvas>
+                </div>
+                <div class="skills-data">
+                    <div class="ai-report-box">
+                        <h4>Scouting Insight</h4>
+                        <p id="modalAISummary">Advanced AI scouting report is being generated based on technical
+                            performance metrics...</p>
+                    </div>
+                    <div class="attribute-list" id="modalAttributes">
+                        <!-- Attributes injected here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Global Loading -->
+    <div id="globalLoading" class="loading-overlay">
+        <div class="loader-wrap">
+            <div class="orbit"></div>
+            <p>Syncing Personnel Scouts...</p>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
